@@ -1,4 +1,4 @@
-const CACHE_NAME = "leanbuild-6w-v1";
+const CACHE_NAME = "leanbuild-6w-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
