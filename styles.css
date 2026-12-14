@@ -31,6 +31,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -111,6 +113,7 @@ button {
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-accent {
@@ -141,6 +144,7 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .status-pill {
@@ -150,6 +154,7 @@ button {
   background: var(--surface-2);
   color: var(--text-muted);
   border: 1px solid var(--border);
+  white-space: nowrap;
 }
 
 .status-pill.is-offline {
@@ -177,6 +182,7 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -189,6 +195,7 @@ button {
   display: flex;
   align-items: center;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .util-btn,
@@ -205,6 +212,7 @@ button {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .util-icon-btn {
@@ -250,6 +258,7 @@ button {
 .banner-stack {
   padding: 0 12px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-top: 8px;
 }
@@ -263,6 +272,7 @@ button {
   justify-content: space-between;
   gap: 10px;
   border: 1px solid var(--border);
+  min-width: 0;
 }
 
 .banner-info {
@@ -294,11 +304,21 @@ button {
 /* Main & Cards */
 .app-main {
   padding: 10px 12px 24px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .tab-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.tab-panel > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card {
@@ -306,6 +326,8 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-title-row {
@@ -314,6 +336,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
+  min-width: 0;
 }
 
 .card h2,
@@ -321,6 +344,7 @@ button {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
+  min-width: 0;
 }
 
 .muted {
@@ -332,12 +356,15 @@ button {
   font-size: 0.8rem;
   color: var(--text-muted);
   margin: 6px 0 0;
+  overflow-wrap: break-word;
 }
 
 /* Selector Strips */
 .selector-strip {
   display: flex;
   gap: 6px;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
@@ -407,6 +434,8 @@ button {
   font-size: 0.85rem;
   background: var(--surface-2);
   border-left: 4px solid var(--accent);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .week-banner.type-deload {
@@ -425,6 +454,8 @@ details.accordion {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 details.accordion summary {
@@ -436,6 +467,7 @@ details.accordion summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
 }
 
@@ -447,6 +479,7 @@ details.accordion summary::after {
   content: "▾";
   color: var(--text-muted);
   transition: transform 0.15s ease;
+  flex-shrink: 0;
 }
 
 details.accordion[open] summary::after {
@@ -490,7 +523,10 @@ details.accordion[open] summary::after {
   border-radius: var(--radius);
   padding: 14px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .exercise-card.is-complete {
@@ -507,6 +543,7 @@ details.accordion[open] summary::after {
   border-radius: 6px;
   padding: 2px 8px;
   width: fit-content;
+  max-width: 100%;
 }
 
 .ex-head {
@@ -514,6 +551,7 @@ details.accordion[open] summary::after {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .ex-title-wrap {
@@ -540,6 +578,7 @@ details.accordion[open] summary::after {
   font-weight: 750;
   margin: 0;
   display: inline;
+  overflow-wrap: break-word;
 }
 
 .ex-muscles {
@@ -601,21 +640,25 @@ details.accordion[open] summary::after {
   border-radius: 8px;
   padding: 7px 10px;
   font-size: 0.8rem;
+  min-width: 0;
 }
 
 .prev-recall-text {
   color: var(--text-muted);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* Set Rows */
 .sets-table {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
 .set-row {
   display: grid;
-  grid-template-columns: 36px 1fr 1fr var(--tap);
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) var(--tap);
   gap: 8px;
   align-items: center;
 }
@@ -637,8 +680,9 @@ details.accordion[open] summary::after {
 
 .set-input {
   width: 100%;
+  min-width: 0;
   min-height: var(--tap);
-  padding: 8px 10px;
+  padding: 8px 6px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
@@ -682,6 +726,7 @@ details.accordion[open] summary::after {
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.3);
   color: #bae6fd;
+  overflow-wrap: break-word;
 }
 
 .nudge-box.nudge-up {
@@ -698,6 +743,7 @@ details.accordion[open] summary::after {
 
 .machine-note-input {
   width: 100%;
+  min-width: 0;
   min-height: 40px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -739,6 +785,7 @@ details.accordion[open] summary::after {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  text-align: center;
 }
 
 .btn-primary {
@@ -773,6 +820,7 @@ details.accordion[open] summary::after {
   border-color: var(--border);
   color: var(--text);
   font-size: 0.8rem;
+  flex-shrink: 0;
 }
 
 .btn-row {
@@ -783,20 +831,24 @@ details.accordion[open] summary::after {
 
 /* Tracking / Weigh-ins / Habits */
 .weigh-grid-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin-top: 8px;
+  border-radius: 8px;
 }
 
 .weigh-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 480px;
+  min-width: 440px;
   font-size: 0.82rem;
 }
 
 .weigh-table th,
 .weigh-table td {
-  padding: 5px 4px;
+  padding: 5px 3px;
   text-align: center;
   border-bottom: 1px solid var(--border);
 }
@@ -807,21 +859,27 @@ details.accordion[open] summary::after {
 }
 
 .weigh-input {
-  width: 56px;
+  width: 48px;
   min-height: 38px;
-  padding: 4px;
+  padding: 4px 2px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+}
+
+.weigh-input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
 }
 
 .avg-cell {
   font-weight: 700;
   color: #6ee7b7;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .calibrator-box {
@@ -831,11 +889,15 @@ details.accordion[open] summary::after {
   background: var(--surface-2);
   border: 1px solid var(--border);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .habit-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-top: 8px;
 }
@@ -850,6 +912,12 @@ details.accordion[open] summary::after {
   background: var(--surface-2);
   border: 1px solid var(--border);
   cursor: pointer;
+  min-width: 0;
+}
+
+.habit-item span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .habit-item input[type="checkbox"] {
@@ -862,7 +930,7 @@ details.accordion[open] summary::after {
 /* Nutrition */
 .macro-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-top: 8px;
 }
@@ -873,6 +941,7 @@ details.accordion[open] summary::after {
   border-radius: var(--radius-sm);
   padding: 10px 6px;
   text-align: center;
+  min-width: 0;
 }
 
 .macro-tile strong {
@@ -893,6 +962,7 @@ details.accordion[open] summary::after {
   border-radius: var(--radius-sm);
   padding: 12px;
   margin-top: 8px;
+  min-width: 0;
 }
 
 .meal-card h4 {
@@ -933,6 +1003,8 @@ details.accordion[open] summary::after {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chart-svg {
@@ -982,11 +1054,15 @@ details.accordion[open] summary::after {
 .rest-readout {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .rest-label {
   font-size: 0.72rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rest-time {
@@ -999,6 +1075,7 @@ details.accordion[open] summary::after {
 .rest-controls {
   display: flex;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .btn-timer {
@@ -1030,6 +1107,7 @@ details.accordion[open] summary::after {
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  min-width: 0;
 }
 
 .preset-btn {
@@ -1041,6 +1119,7 @@ details.accordion[open] summary::after {
   font-size: 0.78rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .toggle-inline {
@@ -1050,6 +1129,7 @@ details.accordion[open] summary::after {
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Bottom Nav */
@@ -1070,6 +1150,7 @@ details.accordion[open] summary::after {
 
 .nav-btn {
   flex: 1;
+  min-width: 0;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -1081,6 +1162,7 @@ details.accordion[open] summary::after {
   justify-content: center;
   gap: 3px;
   min-height: var(--tap);
+  padding: 0 4px;
 }
 
 .nav-btn.active {
@@ -1141,12 +1223,15 @@ details.accordion[open] summary::after {
   overflow-y: auto;
   max-height: calc(86vh - 68px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
 .field-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
+  min-width: 0;
 }
 
 .field-row label {
@@ -1157,6 +1242,7 @@ details.accordion[open] summary::after {
 
 .text-input {
   width: 100%;
+  min-width: 0;
   min-height: var(--tap);
   padding: 8px 10px;
   border-radius: var(--radius-sm);
@@ -1186,14 +1272,16 @@ details.accordion[open] summary::after {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .inline-flex-row > * {
   flex: 1;
+  min-width: 0;
 }
 
 @media (max-width: 420px) {
   .macro-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
