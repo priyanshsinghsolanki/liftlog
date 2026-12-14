@@ -172,7 +172,7 @@
       if (val <= lowMax) {
         return Math.max(lowStep, Math.round(val / lowStep) * lowStep);
       }
-      return Math.round(lowMax + Math.round((val - lowMax) / highStep) * highStep * 100) / 100;
+      return Math.round((lowMax + Math.round((val - lowMax) / highStep) * highStep) * 100) / 100;
     }
     const step = getLoadStep(variantObj, val, settings);
     return Math.max(0, Math.round(Math.round(val / step) * step * 100) / 100);
@@ -759,7 +759,10 @@
     disp.textContent = remSec === 0 ? "Done!" : formatDuration(remSec);
     lbl.textContent = restTimer.label;
     toggleBtn.textContent = restTimer.running ? "Pause" : remSec === 0 ? "Restart" : "Resume";
-    const pct = restTimer.totalSec > 0 ? Math.min(100, Math.max(0, ((restTimer.totalSec * 1000 - remMs) / (restTimer.totalSec * 1000)) * 100)) : 0;
+    const pct =
+      restTimer.totalSec > 0
+        ? Math.min(100, Math.max(0, ((restTimer.totalSec * 1000 - remMs) / (restTimer.totalSec * 1000)) * 100))
+        : 0;
     fill.style.width = `${pct}%`;
   }
 
@@ -1093,6 +1096,10 @@
     const minN = cal.minWeighInsPerWeek || 4;
     const win = cal.windowWeeks || 2;
     const unit = getWeightUnit();
+    const baseUnit = DATA.meta.weightUnit || "kg";
+    const unitScale = unit === "lb" && baseUnit === "kg" ? 2.20462 : unit === "kg" && baseUnit === "lb" ? 0.45359 : 1;
+    const lowThresh = Math.round(cal.lowThresholdKgPerWeek * unitScale * 100) / 100;
+    const highThresh = Math.round(cal.highThresholdKgPerWeek * unitScale * 100) / 100;
 
     const weekStats = DATA.cycle.map((w) => ({ week: w, ...getWeekWeighInStats(w.id) }));
     let latestIdx = -1;
@@ -1120,42 +1127,42 @@
     let message = "";
 
     if (dir === "GAIN") {
-      if (ratePerWeek < cal.lowThresholdKgPerWeek) {
+      if (ratePerWeek < lowThresh) {
         deltaKcal = step;
-        message = formatTemplate(cal.messages.below, { low: cal.lowThresholdKgPerWeek, unit, step });
-      } else if (ratePerWeek > cal.highThresholdKgPerWeek) {
+        message = formatTemplate(cal.messages.below, { low: lowThresh, unit, step });
+      } else if (ratePerWeek > highThresh) {
         deltaKcal = -step;
-        message = formatTemplate(cal.messages.above, { high: cal.highThresholdKgPerWeek, unit, step });
+        message = formatTemplate(cal.messages.above, { high: highThresh, unit, step });
       } else {
         deltaKcal = 0;
         message = formatTemplate(cal.messages.onTrack, {
-          low: cal.lowThresholdKgPerWeek,
-          high: cal.highThresholdKgPerWeek,
+          low: lowThresh,
+          high: highThresh,
           unit
         });
       }
     } else if (dir === "LOSE") {
       const lossRate = -ratePerWeek;
-      if (lossRate < cal.lowThresholdKgPerWeek) {
+      if (lossRate < lowThresh) {
         deltaKcal = -step;
-        message = formatTemplate(cal.messages.below, { low: cal.lowThresholdKgPerWeek, unit, step });
-      } else if (lossRate > cal.highThresholdKgPerWeek) {
+        message = formatTemplate(cal.messages.below, { low: lowThresh, unit, step });
+      } else if (lossRate > highThresh) {
         deltaKcal = step;
-        message = formatTemplate(cal.messages.above, { high: cal.highThresholdKgPerWeek, unit, step });
+        message = formatTemplate(cal.messages.above, { high: highThresh, unit, step });
       } else {
         deltaKcal = 0;
         message = formatTemplate(cal.messages.onTrack, {
-          low: cal.lowThresholdKgPerWeek,
-          high: cal.highThresholdKgPerWeek,
+          low: lowThresh,
+          high: highThresh,
           unit
         });
       }
     } else {
       // MAINTAIN
-      if (ratePerWeek < -Math.abs(cal.lowThresholdKgPerWeek)) {
+      if (ratePerWeek < -Math.abs(lowThresh)) {
         deltaKcal = step;
         message = `Trend is down (${formatNum(ratePerWeek)} ${unit}/wk) — consider adding +${step} kcal/day.`;
-      } else if (ratePerWeek > Math.abs(cal.highThresholdKgPerWeek)) {
+      } else if (ratePerWeek > Math.abs(highThresh)) {
         deltaKcal = -step;
         message = `Trend is up (+${formatNum(ratePerWeek)} ${unit}/wk) — consider trimming -${step} kcal/day.`;
       } else {
@@ -1178,6 +1185,8 @@
 
   function renderTrackTab() {
     const container = document.getElementById("tab-track");
+    const prevWrap = container.querySelector(".weigh-grid-wrap");
+    const savedScrollLeft = prevWrap ? prevWrap.scrollLeft : 0;
     const unit = getWeightUnit();
     const parts = [];
 
@@ -1192,7 +1201,7 @@
           const stats = getWeekWeighInStats(w.id);
           const cells = Array.from({ length: slots }, (_, i) => {
             const val = wMap[i] != null ? wMap[i] : "";
-            return `<td><input class="weigh-input" type="number" inputmode="decimal" step="0.1" min="20" max="300"
+            return `<td><input class="weigh-input" type="number" inputmode="decimal" step="0.1" min="20" max="500"
               aria-label="${escapeHtml(w.label)} ${escapeHtml(dayLabels[i] || `Day ${i + 1}`)}"
               value="${escapeHtml(val)}" data-weigh-week="${escapeHtml(w.id)}" data-weigh-slot="${i}"></td>`;
           }).join("");
@@ -1231,7 +1240,7 @@
             <h2>Morning Weigh-Ins (${escapeHtml(unit)})</h2>
             <span class="badge badge-info">Block ${state.blockNumber}</span>
           </div>
-          <p class="small-note">Weigh in under consistent morning conditions (after bathroom, before food/water). Weekly averages update automatically.</p>
+          <p class="small-note">Weigh in under consistent morning conditions (after bathroom, before food/water). Swipe table sideways for later days.</p>
           <div class="weigh-grid-wrap">
             <table class="weigh-table">
               <thead>
@@ -1309,6 +1318,10 @@
     }
 
     container.innerHTML = parts.join("");
+    const nextWrap = container.querySelector(".weigh-grid-wrap");
+    if (nextWrap && savedScrollLeft > 0) {
+      nextWrap.scrollLeft = savedScrollLeft;
+    }
   }
 
   // ---------- Render: Progress & Blocks Tab ----------
@@ -1794,7 +1807,6 @@
     let loggedSetsCount = 0;
     const carryOver = {};
 
-    // Collect last non-deload weights per exercise & variant
     const hardWeeks = DATA.cycle.filter((w) => w.type !== "deload").reverse();
     DATA.schedule.forEach((day) => {
       day.exerciseIds.forEach((exId) => {
@@ -1939,7 +1951,6 @@
     if (!obj.logs || typeof obj.logs !== "object" || Array.isArray(obj.logs)) {
       return "Invalid logs structure.";
     }
-    // Check that exercises referenced in active logs are strings/valid objects
     for (const bKey of Object.keys(obj.logs)) {
       if (!obj.logs[bKey] || typeof obj.logs[bKey] !== "object") return "Corrupt block log entry.";
     }
@@ -1990,20 +2001,17 @@
 
   // ---------- Event Delegation ----------
   function wireEvents() {
-    // Bottom nav
     document.getElementById("bottom-nav").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-tab]");
       if (btn) switchTab(btn.dataset.tab);
     });
 
-    // Header utilities
     document.getElementById("btn-stopwatch").addEventListener("click", toggleStopwatch);
     document.getElementById("btn-stopwatch-reset").addEventListener("click", resetStopwatch);
     document.getElementById("btn-wakelock").addEventListener("click", toggleWakeLock);
     document.getElementById("btn-plate-calc").addEventListener("click", () => renderPlateCalcModal());
     document.getElementById("btn-settings").addEventListener("click", renderSettingsModal);
 
-    // Rest timer controls
     document.getElementById("btn-rest-minus").addEventListener("click", () => adjustRestTimer(-15));
     document.getElementById("btn-rest-plus").addEventListener("click", () => adjustRestTimer(15));
     document.getElementById("btn-rest-toggle").addEventListener("click", toggleRestTimer);
@@ -2017,7 +2025,6 @@
       if (btn) startRestTimer(Number(btn.dataset.restPreset), "Rest");
     });
 
-    // Banners
     document.getElementById("btn-dismiss-notice").addEventListener("click", () => {
       state.firstLaunchDismissed = true;
       saveState();
@@ -2030,7 +2037,6 @@
       document.getElementById("backup-reminder-banner").classList.add("hidden");
     });
 
-    // Close modals
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const dlg = document.getElementById(btn.dataset.closeModal);
@@ -2038,7 +2044,6 @@
       });
     });
 
-    // Workout tab interactions
     const workoutEl = document.getElementById("tab-workout");
     workoutEl.addEventListener("click", (e) => {
       const wBtn = e.target.closest("[data-select-week]");
@@ -2134,7 +2139,6 @@
           [field]: val
         });
 
-        // Straight-weight Set 1 auto-fill into empty later sets (plan-driven rule)
         const rule = DATA.progression[ex.progressionRule];
         if (field === "weight" && setIdx === 0 && rule && rule.straightWeightAutoFill && val !== "") {
           const curLogs = getExerciseSetLogs(state.blockNumber, state.activeWeekId, state.activeDayId, exId, variantKey);
@@ -2151,7 +2155,6 @@
           }
         }
 
-        // Live nudge refresh without losing input focus
         const updatedLogs = getExerciseSetLogs(state.blockNumber, state.activeWeekId, state.activeDayId, exId, variantKey);
         const nudge = evaluateNudge(ex, ex[variantKey] || ex.primary, weekObj, state.activeDayId, setCount, updatedLogs);
         const nudgeEl = workoutEl.querySelector(`[data-nudge="${exId}"]`);
@@ -2173,7 +2176,6 @@
       }
     });
 
-    // Track tab interactions
     const trackEl = document.getElementById("tab-track");
     trackEl.addEventListener("change", (e) => {
       const wInp = e.target.closest("[data-weigh-week]");
@@ -2237,7 +2239,6 @@
       }
     });
 
-    // Progress tab interactions
     const progEl = document.getElementById("tab-progress");
     progEl.addEventListener("click", (e) => {
       if (e.target.id === "btn-next-block") finishAndStartNextBlock();
@@ -2292,7 +2293,6 @@
     }
   }
 
-  // Install prompt handling
   let deferredInstallPrompt = null;
   const installBtn = document.getElementById("btn-install");
 
@@ -2324,30 +2324,32 @@
     if (installBtn) installBtn.classList.add("hidden");
   });
 
-  // Service Worker registration & update banner
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    function showUpdateBanner(worker) {
+      const banner = document.getElementById("sw-update-banner");
+      const reloadBtn = document.getElementById("btn-sw-reload");
+      if (!banner || !reloadBtn) return;
+      banner.classList.remove("hidden");
+      reloadBtn.onclick = () => {
+        if (worker && worker.state === "installed") {
+          worker.postMessage({ type: "SKIP_WAITING" });
+        }
+        window.location.reload();
+      };
+    }
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) {
+        showUpdateBanner(null);
+      }
+    });
+
     navigator.serviceWorker
       .register("./sw.js")
       .then((reg) => {
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-
-        function showUpdateBanner(worker) {
-          const banner = document.getElementById("sw-update-banner");
-          const reloadBtn = document.getElementById("btn-sw-reload");
-          if (!banner || !reloadBtn) return;
-          banner.classList.remove("hidden");
-          reloadBtn.onclick = () => {
-            if (worker) worker.postMessage({ type: "SKIP_WAITING" });
-            else window.location.reload();
-          };
-        }
-
         if (reg.waiting) showUpdateBanner(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const newWorker = reg.installing;
